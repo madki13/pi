@@ -1,3 +1,4 @@
+@if($presensi->count() > 0)
 @foreach ($presensi as $d)
 @php
 $foto_in = Storage::url('uploads/absensi/'.$d->foto_in);
@@ -29,3 +30,8 @@ $foto_out = Storage::url('uploads/absensi/'.$d->foto_out);
     </td>
 </tr>
 @endforeach
+@else
+<tr>
+    <td colspan="9" class="text-center">Tidak ada data presensi untuk tanggal ini.</td>
+</tr>
+@endif

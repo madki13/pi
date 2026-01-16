@@ -49,7 +49,7 @@
     <div class="row">
         <div class="col">
 
-            @if ($cek > 0)
+            @if ($presensi && $presensi->jam_out == null)
                 <button id="takeabsen" class="btn btn-danger btn-block">
                     <ion-icon name="camera-outline"></ion-icon>
                     Absen pulang

@@ -69,16 +69,16 @@
                             <span class="text-center">Histori</span>
                         </div>
                     </div>
-                    {{-- <div class="item-menu text-center">
+                    <div class="item-menu text-center">
                         <div class="menu-icon">
-                            <a href="" class="orange" style="font-size: 40px;">
-                                <ion-icon name="location"></ion-icon>
+                            <a href="/proseslogout" class="danger" style="font-size: 40px;" onclick="return confirm('Apakah Anda yakin ingin logout?')">
+                                <ion-icon name="log-out-outline"></ion-icon>
                             </a>
                         </div>
                         <div class="menu-name">
-                            Lokasi
+                            <span class="text-center">Logout</span>
                         </div>
-                    </div> --}}
+                    </div>
                 </div>
             </div>
         </div>

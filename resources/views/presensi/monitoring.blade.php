@@ -37,7 +37,7 @@
                                                 <path d="M8 15h2v2h-2z" />
                                             </svg>
                                         </span>
-                                        <input type="text" id="tanggal" name="tanggal" value=""
+                                        <input type="text" id="tanggal" name="tanggal" value="<?php echo date('Y-m-d'); ?>"
                                             class="form-control" placeholder="Tanggal Presensi" autocomplete="off">
                                     </div>
                                 </div>
@@ -55,7 +55,7 @@
                                                 <th>Foto</th>
                                                 <th>Jam Pulang</th>
                                                 <th>Foto</th>
-                                                <th>Keterangan</th>
+                                                
                                             </tr>
                                         </thead>
                                         <tbody id="loadpresensi"></tbody>
@@ -78,8 +78,8 @@
             format: 'yyyy-mm-dd'
         });
 
-        $("#tanggal").change(function(e) {
-            var tanggal = $(this).val();
+        function loadPresensi() {
+            var tanggal = $("#tanggal").val();
             $.ajax({
                 type: 'POST',
                 url: '/getpresensi',
@@ -92,6 +92,13 @@
                     $("#loadpresensi").html(respond);
                 }
             });
+        }
+
+        // Load data saat halaman load
+        loadPresensi();
+
+        $("#tanggal").change(function(e) {
+            loadPresensi();
         });
     });
 

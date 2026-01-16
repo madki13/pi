@@ -17,8 +17,8 @@ class PresensiController extends Controller
         $hari_ini = date("Y-m-d");
         $jam = NULL;
         $nik = Auth::guard('karyawan')->user()->nik;
-        $cek = DB::table('presensi')->where('tgl_presensi', $hari_ini)->where('nik', $nik)->count();
-        return view('presensi.create', compact('cek'));
+        $presensi = DB::table('presensi')->where('tgl_presensi', $hari_ini)->where('nik', $nik)->orderBy('jam_in', 'desc')->first();
+        return view('presensi.create', compact('presensi'));
 
         // return view('presensi.create');
     }
@@ -30,8 +30,8 @@ class PresensiController extends Controller
         $tgl_presensi = date("Y-m-d");
         $jam = date("H:i:s");
         $jam_image = date("H-i-s");
-        $latitudekantor = -6.254615690350658;
-        $longitudekantor =  107.01311119395025;
+        $latitudekantor = -6.4361140082447506;
+        $longitudekantor =  106.81659069498438;
         $lokasi = $request->lokasi;
         $lokasiuser = explode(",", $lokasi);
         $latitudeuser = $lokasiuser[0];
@@ -39,6 +39,13 @@ class PresensiController extends Controller
 
         $jarak = $this->distance($latitudekantor, $longitudekantor, $latitudeuser, $longitudeuser);
         $radius = round($jarak["meters"]);
+
+        // Cek apakah dalam radius kantor (misalnya 100 meter)
+        if ($radius > 500) {
+            echo "error|Anda berada di luar radius kantor|";
+            return;
+        }
+
         $keterangan = $request->keterangan;
         $image = $request->image;
         $folderPath = "public/uploads/absensi/";
@@ -49,48 +56,37 @@ class PresensiController extends Controller
         $file = $folderPath . $fileName;
 
 
-        $cek = DB::table('presensi')->where('tgl_presensi', $tgl_presensi)->where('nik', $nik)->count();
-        // if ($cek > 0) {
-        //     $ket = "out";
-        // } else {
-        //     $ket = "in";
-        // }
-
-        if ($radius > 20) {
-            echo "error| Maaf anda berada diluar radius, jarak anda " . $radius . " meter dari kantor |";
-        } else {
-
-            if ($cek > 0) {
-                $data_pulang = [
-                    'jam_out' => $jam,
-                    'foto_out' => $fileName,
-                    'lokasi_out' => $lokasi,
-                    'keterangan_out' => $keterangan
-                ];
-                $update = DB::table('presensi')->where('tgl_presensi', $tgl_presensi)->where('nik', $nik)->update($data_pulang);
-                if ($update) {
-                    echo "success|Terimakasih, Hati-Hati dijalan|out";
-                    Storage::put($file, $image_base64);
-                } else {
-                    echo "error|Maaf gagal absen, Hubungi Tim IT|out";
-                }
+        $cek = DB::table('presensi')->where('tgl_presensi', $tgl_presensi)->where('nik', $nik)->whereNull('jam_out')->count();
+        if ($cek > 0) {
+            $data_pulang = [
+                'jam_out' => $jam,
+                'foto_out' => $fileName,
+                'lokasi_out' => $lokasi,
+                'keterangan_out' => $keterangan
+            ];
+            $update = DB::table('presensi')->where('tgl_presensi', $tgl_presensi)->where('nik', $nik)->whereNull('jam_out')->update($data_pulang);
+            if ($update) {
+                echo "success|Terimakasih, Hati-Hati dijalan|out";
+                Storage::put($file, $image_base64);
             } else {
-                $data = [
-                    'nik' => $nik,
-                    'tgl_presensi' => $tgl_presensi,
-                    'jam_in' => $jam,
-                    'foto_in' => $fileName,
-                    'lokasi_in' => $lokasi,
-                    'keterangan_in' => $keterangan
+                echo "error|Maaf gagal absen, Hubungi Tim IT|out";
+            }
+        } else {
+            $data = [
+                'nik' => $nik,
+                'tgl_presensi' => $tgl_presensi,
+                'jam_in' => $jam,
+                'foto_in' => $fileName,
+                'lokasi_in' => $lokasi,
+                'keterangan_in' => $keterangan
 
-                ];
-                $simpan = DB::table('presensi')->insert($data);
-                if ($simpan) {
-                    echo "success|Terimakasih, Selamat Bekerja|in";
-                    Storage::put($file, $image_base64);
-                } else {
-                    echo "error|Maaf gagal absen, Hubungi Tim IT|in";
-                }
+            ];
+            $simpan = DB::table('presensi')->insert($data);
+            if ($simpan) {
+                echo "success|Terimakasih, Selamat Bekerja|in";
+                Storage::put($file, $image_base64);
+            } else {
+                echo "error|Maaf gagal absen, Hubungi Tim IT|in";
             }
         }
 
@@ -246,7 +242,7 @@ class PresensiController extends Controller
         $bulan_ini = date("m");
         $tahun_ini = date("Y");
         $nik = Auth::guard('karyawan')->user()->nik;
-        $presensi_hari_ini = DB::table('presensi')->where('nik', $nik)->where('tgl_presensi', $hari_ini)->latest();
+        $presensi_hari_ini = DB::table('presensi')->where('nik', $nik)->where('tgl_presensi', $hari_ini)->orderBy('jam_in', 'desc')->first();
         $karyawan = DB::table('karyawan')->where('nik', $nik)->first();
         $history_hari_ini = DB::table('presensi')->where('nik', $nik)
             ->whereRaw('DAY(tgl_presensi)= "' . $hari . '"')
